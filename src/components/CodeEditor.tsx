@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -80,10 +80,26 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
   const [startDimensions, setStartDimensions] = useState({ width: 0, height: 0 });
   const [resizeDirection, setResizeDirection] = useState<'horizontal' | 'vertical' | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<HTMLDivElement>(null);
 
   const handleChange = (value: string) => {
     setCode(value);
     onCodeChange(value);
+    
+    // Обновляем высоту окна в зависимости от количества строк
+    const lines = value.split('\n');
+    const lineCount = lines.length;
+    const newHeight = Math.max(400, lineCount * 20 + 100); // 20px на строку + отступы
+
+    // Находим самую длинную строку
+    const maxLineLength = Math.max(...lines.map(line => line.length));
+    // Устанавливаем ширину в зависимости от длины строки (примерно 8px на символ)
+    const newWidth = Math.max(800, maxLineLength * 8 + 100); // 8px на символ + отступы
+
+    setDimensions(prev => ({ 
+      width: newWidth,
+      height: newHeight 
+    }));
   };
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -241,13 +257,9 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
             crosshairCursor: true,
             highlightSelectionMatches: true,
             searchKeymap: true,
-            foldKeymap: true,
+            foldKeymap: false,
             completionKeymap: true,
             lintKeymap: true,
-          }}
-          style={{
-            backgroundColor: '#1e1e1e',
-            color: '#ffffff',
           }}
         />
       </div>
