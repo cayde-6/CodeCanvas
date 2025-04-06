@@ -40,7 +40,7 @@ function App() {
     <div className="min-h-screen bg-gray-100 p-4 flex flex-col items-center justify-center">
       <div className="flex flex-col md:flex-row items-center gap-4">
         <div 
-          className="p-8 rounded-lg inline-block relative" 
+          className="p-8 inline-block" 
           style={{ 
             backgroundColor,
             backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
