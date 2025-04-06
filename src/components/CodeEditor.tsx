@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
@@ -20,6 +20,7 @@ const createCustomTheme = (backgroundColor: string) => {
     },
     '.cm-gutters': {
       backgroundColor,
+      display: 'none',
     },
   });
 };
@@ -27,6 +28,11 @@ const createCustomTheme = (backgroundColor: string) => {
 const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorProps) => {
   const [code, setCode] = useState('// Write your code here...');
   const [isDragging, setIsDragging] = useState(false);
+  const [dimensions, setDimensions] = useState({ width: 800, height: 400 });
+  const [isResizing, setIsResizing] = useState(false);
+  const [resizeStart, setResizeStart] = useState({ x: 0, y: 0 });
+  const [startDimensions, setStartDimensions] = useState({ width: 0, height: 0 });
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleChange = (value: string) => {
     setCode(value);
@@ -58,6 +64,41 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
       reader.readAsText(file);
     }
   }, [onCodeChange]);
+
+  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    setIsResizing(true);
+    setResizeStart({ x: e.clientX, y: e.clientY });
+    setStartDimensions(dimensions);
+  }, [dimensions]);
+
+  const handleResizeMove = useCallback((e: MouseEvent) => {
+    if (!isResizing) return;
+
+    const deltaX = e.clientX - resizeStart.x;
+    const deltaY = e.clientY - resizeStart.y;
+
+    setDimensions({
+      width: Math.max(400, startDimensions.width + deltaX),
+      height: Math.max(300, startDimensions.height + deltaY),
+    });
+  }, [isResizing, resizeStart, startDimensions]);
+
+  const handleResizeEnd = useCallback(() => {
+    setIsResizing(false);
+  }, []);
+
+  React.useEffect(() => {
+    if (isResizing) {
+      window.addEventListener('mousemove', handleResizeMove);
+      window.addEventListener('mouseup', handleResizeEnd);
+    }
+
+    return () => {
+      window.removeEventListener('mousemove', handleResizeMove);
+      window.removeEventListener('mouseup', handleResizeEnd);
+    };
+  }, [isResizing, handleResizeMove, handleResizeEnd]);
 
   const renderWindowControls = () => {
     switch (windowStyle) {
@@ -98,13 +139,18 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
 
   return (
     <div 
+      ref={containerRef}
       className={`rounded-lg overflow-hidden shadow-window relative ${
         isDragging ? 'ring-2 ring-indigo-500' : ''
       }`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      style={{ backgroundColor }}
+      style={{ 
+        width: dimensions.width,
+        height: dimensions.height,
+        backgroundColor: '#1e1e1e'
+      }}
     >
       <div className={`${getWindowStyle()} p-3 flex justify-between items-center`}>
         {windowStyle === 'macos' ? (
@@ -120,11 +166,11 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
           </>
         )}
       </div>
-      <div>
+      <div className="h-[calc(100%-40px)]">
         <CodeMirror
           value={code}
-          height="400px"
-          theme={[oneDark, createCustomTheme(backgroundColor)]}
+          height="100%"
+          theme={[oneDark, createCustomTheme('#1e1e1e')]}
           extensions={[javascript()]}
           onChange={handleChange}
           className="text-sm"
@@ -137,6 +183,12 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
           </div>
         </div>
       )}
+      <div
+        className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize"
+        onMouseDown={handleResizeStart}
+      >
+        <div className="absolute bottom-0 right-0 w-2 h-2 border-r-2 border-b-2 border-gray-400" />
+      </div>
     </div>
   );
 };

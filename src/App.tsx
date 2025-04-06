@@ -27,7 +27,7 @@ function App() {
     <div className="min-h-screen bg-gray-100 p-4">
       <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="md:col-span-2">
-          <div className="p-8 rounded-lg" style={{ backgroundColor }} ref={editorRef}>
+          <div className="p-8 rounded-lg inline-block" style={{ backgroundColor }} ref={editorRef}>
             <CodeEditor
               windowStyle={windowStyle}
               onCodeChange={setCode}
