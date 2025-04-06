@@ -24,16 +24,14 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="md:col-span-2">
-          <div className="p-8 rounded-lg inline-block" style={{ backgroundColor }} ref={editorRef}>
-            <CodeEditor
-              windowStyle={windowStyle}
-              onCodeChange={setCode}
-              backgroundColor="#1e1e1e"
-            />
-          </div>
+    <div className="min-h-screen bg-gray-100 p-4 flex flex-col items-center justify-center">
+      <div className="flex flex-col md:flex-row items-center gap-4">
+        <div className="p-8 rounded-lg inline-block" style={{ backgroundColor }} ref={editorRef}>
+          <CodeEditor
+            windowStyle={windowStyle}
+            onCodeChange={setCode}
+            backgroundColor="#1e1e1e"
+          />
         </div>
         <div>
           <Settings
@@ -44,7 +42,7 @@ function App() {
           />
         </div>
       </div>
-      <div className="mt-4 text-center">
+      <div className="mt-4">
         <button
           onClick={handleExport}
           className="py-2 px-4 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
