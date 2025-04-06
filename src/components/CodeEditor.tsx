@@ -34,13 +34,39 @@ const createCustomTheme = (backgroundColor: string) => {
   return EditorView.theme({
     '&': {
       backgroundColor,
+      userSelect: 'text',
+      WebkitUserSelect: 'text',
+      MozUserSelect: 'text',
+      msUserSelect: 'text',
     },
     '.cm-content': {
       backgroundColor,
+      userSelect: 'text',
+      WebkitUserSelect: 'text',
+      MozUserSelect: 'text',
+      msUserSelect: 'text',
     },
     '.cm-gutters': {
       backgroundColor,
       display: 'none',
+    },
+    '.cm-selectionBackground': {
+      backgroundColor: '#ffffff !important',
+    },
+    '.cm-selectionMatch': {
+      backgroundColor: '#ffffff !important',
+    },
+    '.cm-line': {
+      userSelect: 'text',
+      WebkitUserSelect: 'text',
+      MozUserSelect: 'text',
+      msUserSelect: 'text',
+    },
+    '.cm-editor': {
+      userSelect: 'text',
+      WebkitUserSelect: 'text',
+      MozUserSelect: 'text',
+      msUserSelect: 'text',
     },
   });
 };
@@ -200,9 +226,29 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
           value={code}
           height="100%"
           theme={[getTheme(theme), createCustomTheme('#1e1e1e')]}
-          extensions={[javascript()]}
+          extensions={[javascript(), EditorView.lineWrapping]}
           onChange={handleChange}
           className="text-sm"
+          basicSetup={{
+            lineNumbers: false,
+            highlightActiveLine: false,
+            highlightActiveLineGutter: false,
+            allowMultipleSelections: true,
+            bracketMatching: true,
+            closeBrackets: true,
+            autocompletion: true,
+            rectangularSelection: true,
+            crosshairCursor: true,
+            highlightSelectionMatches: true,
+            searchKeymap: true,
+            foldKeymap: true,
+            completionKeymap: true,
+            lintKeymap: true,
+          }}
+          style={{
+            backgroundColor: '#1e1e1e',
+            color: '#ffffff',
+          }}
         />
       </div>
       {isDragging && (

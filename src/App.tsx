@@ -6,7 +6,7 @@ import Settings from './components/Settings';
 function App() {
   const [code, setCode] = useState('// Write your code here...');
   const [windowStyle, setWindowStyle] = useState<'macos' | 'windows'>('macos');
-  const [backgroundColor, setBackgroundColor] = useState('#1e1e1e');
+  const [backgroundColor, setBackgroundColor] = useState('#ffffff');
   const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
   const [theme, setTheme] = useState('oneDark');
   const editorRef = useRef<HTMLDivElement>(null);
