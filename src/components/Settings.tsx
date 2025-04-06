@@ -1,12 +1,15 @@
+import React, { useRef } from 'react';
 import { Fragment } from 'react';
 import { Listbox, Transition } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon } from '@heroicons/react/20/solid';
 
 interface SettingsProps {
-  windowStyle: string;
+  windowStyle: 'macos' | 'windows';
   setWindowStyle: (style: 'macos' | 'windows') => void;
   backgroundColor: string;
   setBackgroundColor: (color: string) => void;
+  backgroundImage: string | null;
+  setBackgroundImage: (image: string | null) => void;
 }
 
 const windowStyles = [
@@ -19,7 +22,29 @@ const Settings = ({
   setWindowStyle,
   backgroundColor,
   setBackgroundColor,
+  backgroundImage,
+  setBackgroundImage,
 }: SettingsProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setBackgroundImage(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setBackgroundImage(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
   return (
     <div className="space-y-4 p-4 bg-white rounded-lg shadow">
       <div>
@@ -79,6 +104,25 @@ const Settings = ({
           onChange={(e) => setBackgroundColor(e.target.value)}
           className="mt-1 w-full h-10 rounded-lg cursor-pointer"
         />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700">Background Image</label>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleImageUpload}
+          className="w-full p-2 border border-gray-300 rounded-md"
+        />
+        {backgroundImage && (
+          <button
+            onClick={handleRemoveImage}
+            className="mt-2 w-full py-2 px-4 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors"
+          >
+            Remove Image
+          </button>
+        )}
       </div>
     </div>
   );

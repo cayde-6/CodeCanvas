@@ -32,6 +32,7 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
   const [isResizing, setIsResizing] = useState(false);
   const [resizeStart, setResizeStart] = useState({ x: 0, y: 0 });
   const [startDimensions, setStartDimensions] = useState({ width: 0, height: 0 });
+  const [resizeDirection, setResizeDirection] = useState<'horizontal' | 'vertical' | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleChange = (value: string) => {
@@ -65,9 +66,10 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
     }
   }, [onCodeChange]);
 
-  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+  const handleResizeStart = useCallback((direction: 'horizontal' | 'vertical', e: React.MouseEvent) => {
     e.preventDefault();
     setIsResizing(true);
+    setResizeDirection(direction);
     setResizeStart({ x: e.clientX, y: e.clientY });
     setStartDimensions(dimensions);
   }, [dimensions]);
@@ -78,14 +80,22 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
     const deltaX = e.clientX - resizeStart.x;
     const deltaY = e.clientY - resizeStart.y;
 
-    setDimensions({
-      width: Math.max(400, startDimensions.width + deltaX),
-      height: Math.max(300, startDimensions.height + deltaY),
-    });
-  }, [isResizing, resizeStart, startDimensions]);
+    if (resizeDirection === 'horizontal') {
+      setDimensions({
+        ...dimensions,
+        width: Math.max(400, startDimensions.width + deltaX),
+      });
+    } else if (resizeDirection === 'vertical') {
+      setDimensions({
+        ...dimensions,
+        height: Math.max(300, startDimensions.height + deltaY),
+      });
+    }
+  }, [isResizing, resizeStart, startDimensions, dimensions, resizeDirection]);
 
   const handleResizeEnd = useCallback(() => {
     setIsResizing(false);
+    setResizeDirection(null);
   }, []);
 
   React.useEffect(() => {
@@ -140,7 +150,7 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
   return (
     <div 
       ref={containerRef}
-      className={`rounded-lg overflow-hidden shadow-window relative ${
+      className={`rounded-lg overflow-hidden relative ${
         isDragging ? 'ring-2 ring-indigo-500' : ''
       }`}
       onDragOver={handleDragOver}
@@ -156,12 +166,11 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
         {windowStyle === 'macos' ? (
           <>
             {renderWindowControls()}
-            <div className="text-gray-400 text-sm">code-editor.js</div>
             <div className="w-16" />
           </>
         ) : (
           <>
-            <div className="text-white text-sm">code-editor.js</div>
+            <div className="w-16" />
             {renderWindowControls()}
           </>
         )}
@@ -184,11 +193,13 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
         </div>
       )}
       <div
-        className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize"
-        onMouseDown={handleResizeStart}
-      >
-        <div className="absolute bottom-0 right-0 w-2 h-2 border-r-2 border-b-2 border-gray-400" />
-      </div>
+        className="absolute bottom-0 left-0 right-0 h-1 cursor-ns-resize hover:bg-gray-600"
+        onMouseDown={(e) => handleResizeStart('vertical', e)}
+      />
+      <div
+        className="absolute right-0 top-0 bottom-0 w-1 cursor-ew-resize hover:bg-gray-600"
+        onMouseDown={(e) => handleResizeStart('horizontal', e)}
+      />
     </div>
   );
 };

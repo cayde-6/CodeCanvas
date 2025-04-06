@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { toPng } from 'html-to-image';
+import * as domtoimage from 'dom-to-image';
 import CodeEditor from './components/CodeEditor';
 import Settings from './components/Settings';
 
@@ -7,12 +7,25 @@ function App() {
   const [code, setCode] = useState('// Write your code here');
   const [windowStyle, setWindowStyle] = useState<'macos' | 'windows'>('macos');
   const [backgroundColor, setBackgroundColor] = useState('#1e1e1e');
+  const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
 
   const handleExport = async () => {
     if (editorRef.current) {
       try {
-        const dataUrl = await toPng(editorRef.current);
+        const dataUrl = await domtoimage.toPng(editorRef.current, {
+          bgcolor: backgroundColor,
+          style: {
+            'background-image': backgroundImage ? `url(${backgroundImage})` : 'none',
+            'background-size': 'cover',
+            'background-position': 'center',
+            'background-repeat': 'no-repeat',
+          },
+          filter: (node: Node) => {
+            return !(node instanceof HTMLElement && node.className.includes('bg-indigo-600'));
+          }
+        });
+        
         const link = document.createElement('a');
         link.download = 'code-screenshot.png';
         link.href = dataUrl;
@@ -26,7 +39,16 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-100 p-4 flex flex-col items-center justify-center">
       <div className="flex flex-col md:flex-row items-center gap-4">
-        <div className="p-8 rounded-lg inline-block" style={{ backgroundColor }} ref={editorRef}>
+        <div 
+          className="p-8 rounded-lg inline-block relative" 
+          style={{ 
+            backgroundColor,
+            backgroundImage: backgroundImage ? `url(${backgroundImage})` : 'none',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center'
+          }} 
+          ref={editorRef}
+        >
           <CodeEditor
             windowStyle={windowStyle}
             onCodeChange={setCode}
@@ -39,6 +61,8 @@ function App() {
             setWindowStyle={setWindowStyle}
             backgroundColor={backgroundColor}
             setBackgroundColor={setBackgroundColor}
+            backgroundImage={backgroundImage}
+            setBackgroundImage={setBackgroundImage}
           />
         </div>
       </div>
