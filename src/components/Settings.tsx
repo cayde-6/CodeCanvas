@@ -10,11 +10,16 @@ interface SettingsProps {
   setBackgroundColor: (color: string) => void;
   backgroundImage: string | null;
   setBackgroundImage: (image: string | null) => void;
+  theme: string;
+  setTheme: (theme: string) => void;
 }
 
-const windowStyles = [
-  { id: 'macos', name: 'MacOS' },
-  { id: 'windows', name: 'Windows' },
+const themes = [
+  { name: 'One Dark', value: 'oneDark' },
+  { name: 'Dracula', value: 'dracula' },
+  { name: 'GitHub', value: 'github' },
+  { name: 'Monokai', value: 'monokai' },
+  { name: 'Solarized', value: 'solarized' },
 ];
 
 const Settings = ({
@@ -24,6 +29,8 @@ const Settings = ({
   setBackgroundColor,
   backgroundImage,
   setBackgroundImage,
+  theme,
+  setTheme,
 }: SettingsProps) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -49,14 +56,61 @@ const Settings = ({
     <div className="space-y-4 p-4 bg-white rounded-lg shadow">
       <div>
         <label className="block text-sm font-medium text-gray-700">Window Style</label>
-        <Listbox value={windowStyle} onChange={setWindowStyle}>
+        <select
+          value={windowStyle}
+          onChange={(e) => setWindowStyle(e.target.value as 'macos' | 'windows')}
+          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+        >
+          <option value="macos">MacOS</option>
+          <option value="windows">Windows</option>
+        </select>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700">Background Color</label>
+        <input
+          type="color"
+          value={backgroundColor}
+          onChange={(e) => setBackgroundColor(e.target.value)}
+          className="mt-1 block w-full h-10 p-1 rounded-md border border-gray-300"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700">Background Image</label>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleImageUpload}
+          className="mt-1 block w-full text-sm text-gray-500
+            file:mr-4 file:py-2 file:px-4
+            file:rounded-md file:border-0
+            file:text-sm file:font-semibold
+            file:bg-indigo-50 file:text-indigo-700
+            hover:file:bg-indigo-100"
+        />
+        {backgroundImage && (
+          <button
+            onClick={handleRemoveImage}
+            className="mt-2 w-full py-2 px-4 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors"
+          >
+            Remove Image
+          </button>
+        )}
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700">Syntax Theme</label>
+        <Listbox value={theme} onChange={setTheme}>
           <div className="relative mt-1">
-            <Listbox.Button className="relative w-full cursor-default rounded-lg bg-white py-2 pl-3 pr-10 text-left border focus:outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:ring-offset-orange-300 sm:text-sm">
-              <span className="block truncate">
-                {windowStyles.find((style) => style.id === windowStyle)?.name}
-              </span>
+            <Listbox.Button className="relative w-full cursor-default rounded-lg bg-white py-2 pl-3 pr-10 text-left border border-gray-300 focus:outline-none focus-visible:border-indigo-500 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-opacity-75 focus-visible:ring-offset-2 focus-visible:ring-offset-indigo-300 sm:text-sm">
+              <span className="block truncate">{themes.find(t => t.value === theme)?.name}</span>
               <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                <ChevronUpDownIcon className="h-5 w-5 text-gray-400" aria-hidden="true" />
+                <ChevronUpDownIcon
+                  className="h-5 w-5 text-gray-400"
+                  aria-hidden="true"
+                />
               </span>
             </Listbox.Button>
             <Transition
@@ -65,21 +119,25 @@ const Settings = ({
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <Listbox.Options className="absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                {windowStyles.map((style) => (
+              <Listbox.Options className="absolute mt-1 max-h-60 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm z-10">
+                {themes.map((theme) => (
                   <Listbox.Option
-                    key={style.id}
+                    key={theme.value}
                     className={({ active }) =>
                       `relative cursor-default select-none py-2 pl-10 pr-4 ${
                         active ? 'bg-indigo-100 text-indigo-900' : 'text-gray-900'
                       }`
                     }
-                    value={style.id}
+                    value={theme.value}
                   >
                     {({ selected }) => (
                       <>
-                        <span className={`block truncate ${selected ? 'font-medium' : 'font-normal'}`}>
-                          {style.name}
+                        <span
+                          className={`block truncate ${
+                            selected ? 'font-medium' : 'font-normal'
+                          }`}
+                        >
+                          {theme.name}
                         </span>
                         {selected ? (
                           <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-indigo-600">
@@ -94,35 +152,6 @@ const Settings = ({
             </Transition>
           </div>
         </Listbox>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Background Color</label>
-        <input
-          type="color"
-          value={backgroundColor}
-          onChange={(e) => setBackgroundColor(e.target.value)}
-          className="mt-1 w-full h-10 rounded-lg cursor-pointer"
-        />
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-gray-700">Background Image</label>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/*"
-          onChange={handleImageUpload}
-          className="w-full p-2 border border-gray-300 rounded-md"
-        />
-        {backgroundImage && (
-          <button
-            onClick={handleRemoveImage}
-            className="mt-2 w-full py-2 px-4 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors"
-          >
-            Remove Image
-          </button>
-        )}
       </div>
     </div>
   );

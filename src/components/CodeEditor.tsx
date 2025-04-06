@@ -2,13 +2,33 @@ import React, { useState, useCallback, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
+import { dracula } from '@uiw/codemirror-theme-dracula';
+import { githubLight, githubDark } from '@uiw/codemirror-theme-github';
+import { monokaiInit } from '@uiw/codemirror-theme-monokai';
+import { solarizedLight, solarizedDark } from '@uiw/codemirror-theme-solarized';
 import { EditorView } from '@codemirror/view';
 
 interface CodeEditorProps {
   windowStyle: 'macos' | 'windows';
   onCodeChange: (code: string) => void;
   backgroundColor: string;
+  theme: string;
 }
+
+const getTheme = (themeName: string) => {
+  switch (themeName) {
+    case 'dracula':
+      return dracula;
+    case 'github':
+      return githubDark;
+    case 'monokai':
+      return monokaiInit();
+    case 'solarized':
+      return solarizedDark;
+    default:
+      return oneDark;
+  }
+};
 
 const createCustomTheme = (backgroundColor: string) => {
   return EditorView.theme({
@@ -25,7 +45,7 @@ const createCustomTheme = (backgroundColor: string) => {
   });
 };
 
-const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorProps) => {
+const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeEditorProps) => {
   const [code, setCode] = useState('// Write your code here...');
   const [isDragging, setIsDragging] = useState(false);
   const [dimensions, setDimensions] = useState({ width: 800, height: 400 });
@@ -150,16 +170,16 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
   return (
     <div 
       ref={containerRef}
-      className={`rounded-lg overflow-hidden relative ${
-        isDragging ? 'ring-2 ring-indigo-500' : ''
-      }`}
+      className="rounded-lg overflow-hidden relative"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       style={{ 
         width: dimensions.width,
         height: dimensions.height,
-        backgroundColor: '#1e1e1e'
+        backgroundColor: '#1e1e1e',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center'
       }}
     >
       <div className={`${getWindowStyle()} p-3 flex justify-between items-center`}>
@@ -175,11 +195,11 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor }: CodeEditorPr
           </>
         )}
       </div>
-      <div className="h-[calc(100%-40px)]">
+      <div className="h-[calc(100%-40px)] p-2">
         <CodeMirror
           value={code}
           height="100%"
-          theme={[oneDark, createCustomTheme('#1e1e1e')]}
+          theme={[getTheme(theme), createCustomTheme('#1e1e1e')]}
           extensions={[javascript()]}
           onChange={handleChange}
           className="text-sm"
