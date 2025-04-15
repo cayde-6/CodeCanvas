@@ -2,10 +2,13 @@ import React, { useState, useCallback, useRef, useEffect } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { oneDark } from '@codemirror/theme-one-dark';
-import { dracula } from '@uiw/codemirror-theme-dracula';
-import { githubLight, githubDark } from '@uiw/codemirror-theme-github';
-import { monokaiInit } from '@uiw/codemirror-theme-monokai';
-import { solarizedLight, solarizedDark } from '@uiw/codemirror-theme-solarized';
+import { 
+  abcdef, abyss, androidstudio, andromeda, atomone, aura, bbedit, bespin,
+  copilot, dracula, darcula, eclipse, githubLight, githubDark,
+  gruvboxDark, kimbie, material, monokaiInit, noctisLilac, nord, okaidia,
+  quietlight, red, solarizedLight, solarizedDark, sublime, tokyoNight,
+  tokyoNightStorm, tokyoNightDay, vscodeDark, tomorrowNightBlue, xcodeLight
+} from '@uiw/codemirror-themes-all';
 import { EditorView } from '@codemirror/view';
 
 interface CodeEditorProps {
@@ -17,59 +20,40 @@ interface CodeEditorProps {
 
 const getTheme = (themeName: string) => {
   switch (themeName) {
-    case 'dracula':
-      return dracula;
-    case 'github':
-      return githubDark;
-    case 'monokai':
-      return monokaiInit();
-    case 'solarized':
-      return solarizedDark;
-    default:
-      return oneDark;
+    case 'abcdef': return abcdef;
+    case 'abyss': return abyss;
+    case 'androidstudio': return androidstudio;
+    case 'andromeda': return andromeda;
+    case 'atomone': return atomone;
+    case 'aura': return aura;
+    case 'bbedit': return bbedit;
+    case 'bespin': return bespin;
+    case 'copilot': return copilot;
+    case 'dracula': return dracula;
+    case 'darcula': return darcula;
+    case 'eclipse': return eclipse;
+    case 'github': return githubDark;
+    case 'gruvbox': return gruvboxDark;
+    case 'kimbie': return kimbie;
+    case 'material': return material;
+    case 'monokai': return monokaiInit();
+    case 'noctis': return noctisLilac;
+    case 'nord': return nord;
+    case 'okaidia': return okaidia;
+    case 'quietlight': return quietlight;
+    case 'red': return red;
+    case 'solarized': return solarizedDark;
+    case 'sublime': return sublime;
+    case 'tokyo': return tokyoNight;
+    case 'tokyo-storm': return tokyoNightStorm;
+    case 'tokyo-day': return tokyoNightDay;
+    case 'vscode': return vscodeDark;
+    case 'tomorrow': return tomorrowNightBlue;
+    case 'xcode': return xcodeLight;
+    default: return oneDark;
   }
 };
 
-const createCustomTheme = (backgroundColor: string) => {
-  return EditorView.theme({
-    '&': {
-      backgroundColor,
-      userSelect: 'text',
-      WebkitUserSelect: 'text',
-      MozUserSelect: 'text',
-      msUserSelect: 'text',
-    },
-    '.cm-content': {
-      backgroundColor,
-      userSelect: 'text',
-      WebkitUserSelect: 'text',
-      MozUserSelect: 'text',
-      msUserSelect: 'text',
-    },
-    '.cm-gutters': {
-      backgroundColor,
-      display: 'none',
-    },
-    '.cm-selectionBackground': {
-      backgroundColor: '#ffffff !important',
-    },
-    '.cm-selectionMatch': {
-      backgroundColor: '#ffffff !important',
-    },
-    '.cm-line': {
-      userSelect: 'text',
-      WebkitUserSelect: 'text',
-      MozUserSelect: 'text',
-      msUserSelect: 'text',
-    },
-    '.cm-editor': {
-      userSelect: 'text',
-      WebkitUserSelect: 'text',
-      MozUserSelect: 'text',
-      msUserSelect: 'text',
-    },
-  });
-};
 
 const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeEditorProps) => {
   const [code, setCode] = useState('// Write your code here...');
@@ -241,10 +225,11 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
         <CodeMirror
           value={code}
           height="100%"
-          theme={[getTheme(theme), createCustomTheme('#1e1e1e')]}
+          theme={getTheme(theme)}
           extensions={[javascript(), EditorView.lineWrapping]}
           onChange={handleChange}
           className="text-sm"
+          style={{ backgroundColor }}
           basicSetup={{
             lineNumbers: false,
             highlightActiveLine: false,
@@ -258,6 +243,7 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
             highlightSelectionMatches: true,
             searchKeymap: true,
             foldKeymap: false,
+            foldGutter: false,
             completionKeymap: true,
             lintKeymap: true,
           }}
