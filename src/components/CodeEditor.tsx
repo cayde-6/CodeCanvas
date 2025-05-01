@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
+import { cpp } from '@codemirror/lang-cpp';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { 
   abcdef, abyss, androidstudio, andromeda, atomone, aura, bbedit, bespin,
@@ -226,7 +227,12 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
           value={code}
           height="100%"
           theme={getTheme(theme)}
-          extensions={[javascript(), EditorView.lineWrapping]}
+          extensions={[
+            javascript({ jsx: true, typescript: true }),
+            cpp(),
+            EditorView.lineWrapping,
+            EditorView.editable.of(true)
+          ]}
           onChange={handleChange}
           className="text-sm"
           style={{ backgroundColor }}
