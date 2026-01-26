@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc -b && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview"
   },
@@ -15,33 +15,26 @@
     "@codemirror/theme-one-dark": "^6.1.2",
     "@headlessui/react": "^1.7.18",
     "@heroicons/react": "^2.1.1",
-    "@uiw/codemirror-theme-dracula": "^4.23.10",
-    "@uiw/codemirror-theme-github": "^4.23.10",
-    "@uiw/codemirror-theme-monokai": "^4.23.10",
-    "@uiw/codemirror-theme-solarized": "^4.23.10",
-    "@uiw/codemirror-theme-vscode": "^4.23.10",
-    "@uiw/codemirror-theme-xcode": "^4.23.10",
     "@uiw/codemirror-themes-all": "^4.23.10",
     "@uiw/react-codemirror": "^4.21.24",
-    "autoprefixer": "^10.4.18",
-    "dom-to-image": "^2.6.0",
-    "html-to-image": "^1.11.11",
     "html2canvas": "^1.4.1",
-    "postcss": "^8.4.35",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "tailwindcss": "^3.4.1"
+    "zustand": "^4.5.2"
   },
   "devDependencies": {
-    "@types/dom-to-image": "^2.6.7",
+    "@types/node": "^20.12.7",
     "@types/react": "^18.2.64",
     "@types/react-dom": "^18.2.21",
     "@typescript-eslint/eslint-plugin": "^7.1.1",
     "@typescript-eslint/parser": "^7.1.1",
     "@vitejs/plugin-react": "^4.2.1",
+    "autoprefixer": "^10.4.18",
     "eslint": "^8.57.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-react-refresh": "^0.4.5",
+    "postcss": "^8.4.35",
+    "tailwindcss": "^3.4.1",
     "typescript": "^5.2.2",
     "vite": "^6.2.5"
   }

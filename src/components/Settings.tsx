@@ -2,17 +2,7 @@ import React, { useRef } from 'react';
 import { Fragment } from 'react';
 import { Listbox, Transition } from '@headlessui/react';
 import { CheckIcon, ChevronUpDownIcon } from '@heroicons/react/20/solid';
-
-interface SettingsProps {
-  windowStyle: 'macos' | 'windows';
-  setWindowStyle: (style: 'macos' | 'windows') => void;
-  backgroundColor: string;
-  setBackgroundColor: (color: string) => void;
-  backgroundImage: string | null;
-  setBackgroundImage: (image: string | null) => void;
-  theme: string;
-  setTheme: (theme: string) => void;
-}
+import { useEditorStore } from '../store/editorStore';
 
 const themes = [
   { name: 'One Dark', value: 'oneDark' },
@@ -48,17 +38,18 @@ const themes = [
   { name: 'Xcode', value: 'xcode' },
 ];
 
-const Settings = ({
-  windowStyle,
-  setWindowStyle,
-  backgroundColor,
-  setBackgroundColor,
-  backgroundImage,
-  setBackgroundImage,
-  theme,
-  setTheme,
-}: SettingsProps) => {
+const Settings = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const {
+    windowStyle,
+    setWindowStyle,
+    backgroundColor,
+    setBackgroundColor,
+    backgroundImage,
+    setBackgroundImage,
+    theme,
+    setTheme,
+  } = useEditorStore();
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -183,4 +174,4 @@ const Settings = ({
   );
 };
 
-export default Settings; 
+export default Settings;

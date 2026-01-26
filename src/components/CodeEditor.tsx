@@ -1,23 +1,17 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { cpp } from '@codemirror/lang-cpp';
 import { oneDark } from '@codemirror/theme-one-dark';
-import { 
+import {
   abcdef, abyss, androidstudio, andromeda, atomone, aura, bbedit, bespin,
-  copilot, dracula, darcula, eclipse, githubLight, githubDark,
+  copilot, dracula, darcula, eclipse, githubDark,
   gruvboxDark, kimbie, material, monokaiInit, noctisLilac, nord, okaidia,
-  quietlight, red, solarizedLight, solarizedDark, sublime, tokyoNight,
+  quietlight, red, solarizedDark, sublime, tokyoNight,
   tokyoNightStorm, tokyoNightDay, vscodeDark, tomorrowNightBlue, xcodeLight
 } from '@uiw/codemirror-themes-all';
 import { EditorView } from '@codemirror/view';
-
-interface CodeEditorProps {
-  windowStyle: 'macos' | 'windows';
-  onCodeChange: (code: string) => void;
-  backgroundColor: string;
-  theme: string;
-}
+import { useEditorStore } from '../store/editorStore';
 
 const getTheme = (themeName: string) => {
   switch (themeName) {
@@ -55,9 +49,8 @@ const getTheme = (themeName: string) => {
   }
 };
 
-
-const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeEditorProps) => {
-  const [code, setCode] = useState('// Write your code here...');
+const CodeEditor = () => {
+  const { code, setCode, windowStyle, backgroundColor, theme } = useEditorStore();
   const [isDragging, setIsDragging] = useState(false);
   const [dimensions, setDimensions] = useState({ width: 800, height: 400 });
   const [isResizing, setIsResizing] = useState(false);
@@ -65,26 +58,21 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
   const [startDimensions, setStartDimensions] = useState({ width: 0, height: 0 });
   const [resizeDirection, setResizeDirection] = useState<'horizontal' | 'vertical' | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const editorRef = useRef<HTMLDivElement>(null);
+
+  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
   const handleChange = (value: string) => {
     setCode(value);
-    onCodeChange(value);
-    
-    // Обновляем высоту окна в зависимости от количества строк
+
+    // Auto-size window based on content
     const lines = value.split('\n');
     const lineCount = lines.length;
-    const newHeight = Math.max(400, lineCount * 20 + 100); // 20px на строку + отступы
+    const height = clamp(lineCount * 20 + 100, 400, 800);
 
-    // Находим самую длинную строку
-    const maxLineLength = Math.max(...lines.map(line => line.length));
-    // Устанавливаем ширину в зависимости от длины строки (примерно 8px на символ)
-    const newWidth = Math.max(800, maxLineLength * 8 + 100); // 8px на символ + отступы
+    const maxLineLength = Math.max(...lines.map(line => line.length), 0);
+    const width = clamp(maxLineLength * 8 + 100, 400, 1200);
 
-    setDimensions(prev => ({ 
-      width: newWidth,
-      height: newHeight 
-    }));
+    setDimensions({ width: Math.max(800, width), height: Math.max(400, height) });
   };
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -107,11 +95,10 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
       reader.onload = (e) => {
         const content = e.target?.result as string;
         setCode(content);
-        onCodeChange(content);
       };
       reader.readAsText(file);
     }
-  }, [onCodeChange]);
+  }, [setCode]);
 
   const handleResizeStart = useCallback((direction: 'horizontal' | 'vertical', e: React.MouseEvent) => {
     e.preventDefault();
@@ -130,12 +117,12 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
     if (resizeDirection === 'horizontal') {
       setDimensions({
         ...dimensions,
-        width: Math.max(400, startDimensions.width + deltaX),
+        width: clamp(startDimensions.width + deltaX, 400, 1600),
       });
     } else if (resizeDirection === 'vertical') {
       setDimensions({
         ...dimensions,
-        height: Math.max(300, startDimensions.height + deltaY),
+        height: clamp(startDimensions.height + deltaY, 300, 1200),
       });
     }
   }, [isResizing, resizeStart, startDimensions, dimensions, resizeDirection]);
@@ -195,18 +182,18 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
   };
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="rounded-lg overflow-hidden relative"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      style={{ 
+      style={{
         width: dimensions.width,
         height: dimensions.height,
-        backgroundColor: '#1e1e1e',
+        backgroundColor: 'transparent',
         backgroundSize: 'cover',
-        backgroundPosition: 'center'
+        backgroundPosition: 'center',
       }}
     >
       <div className={`${getWindowStyle()} p-3 flex justify-between items-center`}>
@@ -231,7 +218,7 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
             javascript({ jsx: true, typescript: true }),
             cpp(),
             EditorView.lineWrapping,
-            EditorView.editable.of(true)
+            EditorView.editable.of(true),
           ]}
           onChange={handleChange}
           className="text-sm"
@@ -274,4 +261,4 @@ const CodeEditor = ({ windowStyle, onCodeChange, backgroundColor, theme }: CodeE
   );
 };
 
-export default CodeEditor; 
+export default CodeEditor;
