@@ -1,230 +1,199 @@
-import React, { useState, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { cpp } from '@codemirror/lang-cpp';
-import { oneDark } from '@codemirror/theme-one-dark';
-import {
-  abcdef, abyss, androidstudio, andromeda, atomone, aura, bbedit, bespin,
-  copilot, dracula, darcula, eclipse, githubDark,
-  gruvboxDark, kimbie, material, monokaiInit, noctisLilac, nord, okaidia,
-  quietlight, red, solarizedDark, sublime, tokyoNight,
-  tokyoNightStorm, tokyoNightDay, vscodeDark, tomorrowNightBlue, xcodeLight
-} from '@uiw/codemirror-themes-all';
 import { EditorView } from '@codemirror/view';
+import { getThemeExtension } from '../constants/themes';
 import { useEditorStore } from '../store/editorStore';
 
-const getTheme = (themeName: string) => {
-  switch (themeName) {
-    case 'abcdef': return abcdef;
-    case 'abyss': return abyss;
-    case 'androidstudio': return androidstudio;
-    case 'andromeda': return andromeda;
-    case 'atomone': return atomone;
-    case 'aura': return aura;
-    case 'bbedit': return bbedit;
-    case 'bespin': return bespin;
-    case 'copilot': return copilot;
-    case 'dracula': return dracula;
-    case 'darcula': return darcula;
-    case 'eclipse': return eclipse;
-    case 'github': return githubDark;
-    case 'gruvbox': return gruvboxDark;
-    case 'kimbie': return kimbie;
-    case 'material': return material;
-    case 'monokai': return monokaiInit();
-    case 'noctis': return noctisLilac;
-    case 'nord': return nord;
-    case 'okaidia': return okaidia;
-    case 'quietlight': return quietlight;
-    case 'red': return red;
-    case 'solarized': return solarizedDark;
-    case 'sublime': return sublime;
-    case 'tokyo': return tokyoNight;
-    case 'tokyo-storm': return tokyoNightStorm;
-    case 'tokyo-day': return tokyoNightDay;
-    case 'vscode': return vscodeDark;
-    case 'tomorrow': return tomorrowNightBlue;
-    case 'xcode': return xcodeLight;
-    default: return oneDark;
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
+
+const MIN_WIDTH = 640;
+const MAX_WIDTH = 1400;
+const MIN_HEIGHT = 360;
+const MAX_HEIGHT = 920;
+
+const getLanguageExtension = (language: string) => {
+  switch (language) {
+    case 'typescript':
+      return javascript({ typescript: true, jsx: true });
+    case 'cpp':
+      return cpp();
+    case 'plain':
+      return [];
+    case 'javascript':
+    default:
+      return javascript({ jsx: true });
   }
 };
 
+const calcAutoSize = (value: string) => {
+  const lines = value.split('\n');
+  const lineCount = Math.max(lines.length, 6);
+  const maxLineLength = Math.max(...lines.map((line) => line.length), 20);
+  const height = clamp(lineCount * 20 + 120, MIN_HEIGHT, MAX_HEIGHT);
+  const width = clamp(maxLineLength * 9 + 120, MIN_WIDTH, MAX_WIDTH);
+  return { width, height };
+};
+
 const CodeEditor = () => {
-  const { code, setCode, windowStyle, backgroundColor, theme } = useEditorStore();
+  const {
+    code,
+    setCode,
+    windowStyle,
+    theme,
+    language,
+    fontSize,
+    lineNumbers,
+    autoSize,
+  } = useEditorStore();
+
   const [isDragging, setIsDragging] = useState(false);
-  const [dimensions, setDimensions] = useState({ width: 800, height: 400 });
   const [isResizing, setIsResizing] = useState(false);
-  const [resizeStart, setResizeStart] = useState({ x: 0, y: 0 });
-  const [startDimensions, setStartDimensions] = useState({ width: 0, height: 0 });
-  const [resizeDirection, setResizeDirection] = useState<'horizontal' | 'vertical' | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [dimensions, setDimensions] = useState(() => calcAutoSize(code));
+  const resizeStartRef = useRef<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    direction: 'horizontal' | 'vertical';
+  } | null>(null);
 
-  const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+  const themeExtension = useMemo(() => getThemeExtension(theme), [theme]);
+  const extensions = useMemo(() => {
+    const languageExtension = getLanguageExtension(language);
+    return [languageExtension, EditorView.lineWrapping].flat();
+  }, [language]);
 
-  const handleChange = (value: string) => {
-    setCode(value);
+  useEffect(() => {
+    if (!autoSize) return;
+    setDimensions(calcAutoSize(code));
+  }, [autoSize, code]);
 
-    // Auto-size window based on content
-    const lines = value.split('\n');
-    const lineCount = lines.length;
-    const height = clamp(lineCount * 20 + 100, 400, 800);
+  const handleChange = useCallback(
+    (value: string) => {
+      setCode(value);
+      if (!autoSize) return;
+      setDimensions(calcAutoSize(value));
+    },
+    [autoSize, setCode]
+  );
 
-    const maxLineLength = Math.max(...lines.map(line => line.length), 0);
-    const width = clamp(maxLineLength * 8 + 100, 400, 1200);
-
-    setDimensions({ width: Math.max(800, width), height: Math.max(400, height) });
-  };
-
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
+  const handleDragOver = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
     setIsDragging(true);
   }, []);
 
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
+  const handleDragLeave = useCallback((event: React.DragEvent) => {
+    event.preventDefault();
     setIsDragging(false);
   }, []);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
+  const handleDrop = useCallback(
+    (event: React.DragEvent) => {
+      event.preventDefault();
+      setIsDragging(false);
 
-    const file = e.dataTransfer.files[0];
-    if (file) {
+      const file = event.dataTransfer.files[0];
+      if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
         const content = e.target?.result as string;
         setCode(content);
       };
       reader.readAsText(file);
-    }
-  }, [setCode]);
+    },
+    [setCode]
+  );
 
-  const handleResizeStart = useCallback((direction: 'horizontal' | 'vertical', e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsResizing(true);
-    setResizeDirection(direction);
-    setResizeStart({ x: e.clientX, y: e.clientY });
-    setStartDimensions(dimensions);
-  }, [dimensions]);
+  const startResize = useCallback(
+    (direction: 'horizontal' | 'vertical', event: React.PointerEvent) => {
+      event.preventDefault();
+      resizeStartRef.current = {
+        x: event.clientX,
+        y: event.clientY,
+        width: dimensions.width,
+        height: dimensions.height,
+        direction,
+      };
+      setIsResizing(true);
+    },
+    [dimensions.height, dimensions.width]
+  );
 
-  const handleResizeMove = useCallback((e: MouseEvent) => {
+  useEffect(() => {
     if (!isResizing) return;
 
-    const deltaX = e.clientX - resizeStart.x;
-    const deltaY = e.clientY - resizeStart.y;
+    const handleMove = (event: PointerEvent) => {
+      const start = resizeStartRef.current;
+      if (!start) return;
+      const deltaX = event.clientX - start.x;
+      const deltaY = event.clientY - start.y;
+      if (start.direction === 'horizontal') {
+        setDimensions((prev) => ({
+          ...prev,
+          width: clamp(start.width + deltaX, MIN_WIDTH, MAX_WIDTH),
+        }));
+      } else {
+        setDimensions((prev) => ({
+          ...prev,
+          height: clamp(start.height + deltaY, MIN_HEIGHT, MAX_HEIGHT),
+        }));
+      }
+    };
 
-    if (resizeDirection === 'horizontal') {
-      setDimensions({
-        ...dimensions,
-        width: clamp(startDimensions.width + deltaX, 400, 1600),
-      });
-    } else if (resizeDirection === 'vertical') {
-      setDimensions({
-        ...dimensions,
-        height: clamp(startDimensions.height + deltaY, 300, 1200),
-      });
-    }
-  }, [isResizing, resizeStart, startDimensions, dimensions, resizeDirection]);
+    const handleUp = () => {
+      resizeStartRef.current = null;
+      setIsResizing(false);
+    };
 
-  const handleResizeEnd = useCallback(() => {
-    setIsResizing(false);
-    setResizeDirection(null);
-  }, []);
-
-  React.useEffect(() => {
-    if (isResizing) {
-      window.addEventListener('mousemove', handleResizeMove);
-      window.addEventListener('mouseup', handleResizeEnd);
-    }
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
 
     return () => {
-      window.removeEventListener('mousemove', handleResizeMove);
-      window.removeEventListener('mouseup', handleResizeEnd);
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
     };
-  }, [isResizing, handleResizeMove, handleResizeEnd]);
-
-  const renderWindowControls = () => {
-    switch (windowStyle) {
-      case 'macos':
-        return (
-          <div className="flex space-x-2">
-            <div className="w-3 h-3 rounded-full bg-red-500 hover:bg-red-600" />
-            <div className="w-3 h-3 rounded-full bg-yellow-500 hover:bg-yellow-600" />
-            <div className="w-3 h-3 rounded-full bg-green-500 hover:bg-green-600" />
-          </div>
-        );
-      case 'windows':
-        return (
-          <div className="flex space-x-2 ml-auto">
-            <div className="w-4 h-4 flex items-center justify-center hover:bg-gray-200">
-              <div className="w-3 h-0.5 bg-gray-600" />
-            </div>
-            <div className="w-4 h-4 flex items-center justify-center hover:bg-gray-200">
-              <div className="w-3 h-3 border border-gray-600" />
-            </div>
-            <div className="w-4 h-4 flex items-center justify-center hover:bg-red-500">
-              <div className="w-3 h-0.5 bg-gray-600 rotate-45 absolute" />
-              <div className="w-3 h-0.5 bg-gray-600 -rotate-45 absolute" />
-            </div>
-          </div>
-        );
-    }
-  };
-
-  const getWindowStyle = () => {
-    switch (windowStyle) {
-      case 'macos':
-        return 'bg-[#2D2D2D] text-gray-200';
-      case 'windows':
-        return 'bg-[#0078D4] text-white';
-    }
-  };
+  }, [isResizing]);
 
   return (
     <div
-      ref={containerRef}
-      className="rounded-lg overflow-hidden relative"
+      className={`code-shell code-shell--${windowStyle}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
       style={{
         width: dimensions.width,
         height: dimensions.height,
-        backgroundColor: 'transparent',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        ['--code-size' as string]: `${fontSize}px`,
       }}
     >
-      <div className={`${getWindowStyle()} p-3 flex justify-between items-center`}>
-        {windowStyle === 'macos' ? (
-          <>
-            {renderWindowControls()}
-            <div className="w-16" />
-          </>
-        ) : (
-          <>
-            <div className="w-16" />
-            {renderWindowControls()}
-          </>
-        )}
+      <div className="code-shell__titlebar">
+        <div className="window-controls" aria-hidden="true">
+          <span className="window-dot window-dot--red" />
+          <span className="window-dot window-dot--yellow" />
+          <span className="window-dot window-dot--green" />
+        </div>
+        <div className="window-title">
+          {language === 'plain' ? 'Plain Text' : language.toUpperCase()}
+        </div>
+        <div className="window-controls window-controls--ghost" aria-hidden="true">
+          <span className="window-square" />
+          <span className="window-square" />
+          <span className="window-square" />
+        </div>
       </div>
-      <div className="h-[calc(100%-40px)] p-2">
+      <div className="code-shell__editor">
         <CodeMirror
           value={code}
           height="100%"
-          theme={getTheme(theme)}
-          extensions={[
-            javascript({ jsx: true, typescript: true }),
-            cpp(),
-            EditorView.lineWrapping,
-            EditorView.editable.of(true),
-          ]}
+          theme={themeExtension}
+          extensions={extensions}
           onChange={handleChange}
-          className="text-sm"
-          style={{ backgroundColor }}
+          className="code-editor"
           basicSetup={{
-            lineNumbers: false,
+            lineNumbers,
             highlightActiveLine: false,
             highlightActiveLineGutter: false,
             allowMultipleSelections: true,
@@ -243,19 +212,24 @@ const CodeEditor = () => {
         />
       </div>
       {isDragging && (
-        <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="text-white text-lg font-medium">
-            Drop your file here
+        <div className="drop-overlay">
+          <div>
+            <strong>Drop your file here</strong>
+            <span>We will load it into the editor.</span>
           </div>
         </div>
       )}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-1 cursor-ns-resize hover:bg-gray-600"
-        onMouseDown={(e) => handleResizeStart('vertical', e)}
+      <button
+        type="button"
+        className="resize-handle resize-handle--vertical"
+        aria-label="Resize editor height"
+        onPointerDown={(event) => startResize('vertical', event)}
       />
-      <div
-        className="absolute right-0 top-0 bottom-0 w-1 cursor-ew-resize hover:bg-gray-600"
-        onMouseDown={(e) => handleResizeStart('horizontal', e)}
+      <button
+        type="button"
+        className="resize-handle resize-handle--horizontal"
+        aria-label="Resize editor width"
+        onPointerDown={(event) => startResize('horizontal', event)}
       />
     </div>
   );
