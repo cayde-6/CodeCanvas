@@ -20,6 +20,15 @@ A lightweight, web-only studio for creating clean code screenshots. Customize th
 - `npm run dev` — start local dev server
 - `npm run build` — production build
 - `npm run preview` — preview build
+- `npm run test` — Playwright visual tests (generate/update snapshots on first run)
 
 ## Notes
 Settings are stored locally in the browser. Background images are not persisted to avoid oversized storage usage.
+
+## Visual Testing
+Install browsers once, then run tests:
+```
+npx playwright install
+npm run test
+```
+The first run will create baseline screenshots under `tests/visual.spec.ts-snapshots` which should be committed.

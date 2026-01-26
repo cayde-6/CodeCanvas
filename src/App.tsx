@@ -56,6 +56,7 @@ function App() {
         <section className="panel panel--settings" data-animate>
           <Settings onExport={handleExport} isExporting={isExporting} />
         </section>
+        <div className="app__divider" aria-hidden="true" />
         <section className="panel panel--editor" data-animate>
           <div
             ref={editorRef}
