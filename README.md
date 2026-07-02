@@ -19,8 +19,13 @@ A lightweight, web-only studio for creating clean code screenshots. Customize th
 ## Scripts
 - `npm run dev` — start local dev server
 - `npm run build` — production build
+- `npm run typecheck` — run TypeScript type checks
 - `npm run preview` — preview build
+- `npm run lint` — run ESLint
+- `npm run test:unit` — Vitest unit tests
+- `npm run test:e2e` — Playwright UI/E2E tests
 - `npm run test` — Playwright visual tests (generate/update snapshots on first run)
+- `npm run test:all` — run unit + UI/E2E + visual tests
 
 ## Notes
 Settings are stored locally in the browser. Background images are not persisted to avoid oversized storage usage.
@@ -32,3 +37,7 @@ npx playwright install
 npm run test
 ```
 The first run will create baseline screenshots under `tests/visual.spec.ts-snapshots` which should be committed.
+
+## Quality Bar
+- Pixel-perfect UI is required for visual updates.
+- Export to PNG is critical and must be verified in tests.
